@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: data-app
+spec:
+  volumes:
+    - name: data-volume
+      emptyDir: {}
+
+  initContainers:
+    - name: init-downloader
+      image: busybox
+      command:
+        - sh
+        - -c
+        - |
+          echo "Downloading initial data..."
+          wget -O /data/index.html https://example.com  
+      volumeMounts:
+        - name: data-volume
+          mountPath: /data
+
+  containers:
+    - name: web
+      image: nginx
+      volumeMounts:
+        - name: data-volume
+          mountPath: /usr/share/nginx/html
+

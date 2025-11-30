@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logging-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: logging-app
+  template:
+    metadata:
+      labels:
+        app: logging-app
+    spec:
+      nodeSelector:
+        role: logging
+
+      tolerations:
+        - key: "node-role"
+          operator: "Equal"
+          value: "logging"
+          effect: "NoSchedule"
+
+      containers:
+        - name: logger
+          image: busybox
+          command: ["sh", "-c", "while true; do echo logging...; sleep 5; done"]
+
